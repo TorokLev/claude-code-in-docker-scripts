@@ -1,9 +1,6 @@
 #!/bin/bash
 # start.sh
 
-# Exit immediately if a command fails
-set -e
-
 CONTAINER_NAME="claude-code-$USER"
 IMAGE_NAME="claude-code-sandbox"
 WORKSPACE_DIR="$HOME/claude-workspace"
@@ -21,6 +18,7 @@ docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1
 echo "Starting container '$CONTAINER_NAME' in the background..."
 docker run -d \
     --name "$CONTAINER_NAME" \
+    --user "$(id -u):$(id -g)" \
     -e HOME=/tmp/home \
     -v "$CONFIG_DIR":/tmp/home/.claude \
     -v "$HOME/.gitconfig":/tmp/home/.gitconfig:ro \
