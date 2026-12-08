@@ -1,12 +1,15 @@
 #!/bin/bash
-# shell.sh
+# claude_in_docker_bash.sh
+# Opens a bash shell in the running container, for checks and maintenance.
 
-CONTAINER_NAME="claude-code-$USER"
+set -e
 
-if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
-    echo "Error: Container '$CONTAINER_NAME' is not running. Run start.sh first."
-    exit 1
-fi
+# readlink -f resolves symlinks, so the scripts also work when linked into a PATH folder.
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=claude_in_docker_config.sh
+source "$SCRIPT_DIR/claude_in_docker_config.sh"
 
-echo "Logging into $CONTAINER_NAME as user $(id -un)..."
-docker exec -it "$CONTAINER_NAME" /bin/bash
+require_running
+
+echo "Opening a shell in '$CONTAINER_NAME'. Type exit to leave."
+exec docker exec -it -w /workspace "$CONTAINER_NAME" /bin/bash
